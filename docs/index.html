@@ -46,7 +46,7 @@ footer{color:var(--mute);font-size:13px;text-align:center;padding:30px 18px 40px
     <h1>مهامي</h1>
     <p>اكتب مهامك لكل يوم وأهدافك لكل شهر، حط ✓ أو ✗، ويجيك تذكير بوقت كل مهمة — والتطبيق يقيّمك آخر اليوم.</p>
     <a class="btn" id="dl" href="#"><svg viewBox="0 0 24 24"><path d="M12 4v11m0 0l-4.5-4.5M12 15l4.5-4.5M5 19h14"/></svg>تحميل التطبيق (APK)</a>
-    <span class="small">لجوالات أندرويد — مجاني وبدون حساب</span>
+    <span class="small" id="dlNote">لجوالات أندرويد — مجاني وبدون حساب · <a href="app/" style="color:#fff">عندك آيفون؟</a></span>
   </div>
 </header>
 
@@ -69,7 +69,16 @@ footer{color:var(--mute);font-size:13px;text-align:center;padding:30px 18px 40px
     <li><b>خصوصية:</b> مهامك تنحفظ على جوالك فقط، ما تروح لأي سيرفر.</li>
   </ul>
 
-  <h2>طريقة التثبيت</h2>
+  <h2 id="iphone">عندك آيفون؟</h2>
+  <p style="margin:0 0 10px">ملف APK ما يشتغل على الآيفون، لكن فيه نسخة للآيفون تشتغل مثل التطبيق:</p>
+  <ol>
+    <li>افتح <a href="app/"><b>نسخة الآيفون</b></a> من متصفح <b>Safari</b>.</li>
+    <li>اضغط زر المشاركة (المربع اللي فيه سهم لفوق).</li>
+    <li>اختر <b>إضافة إلى الشاشة الرئيسية</b> ثم <b>إضافة</b>.</li>
+  </ol>
+  <p class="cap">نسخة الآيفون فيها كل شي ما عدا التذكير بالإشعارات.</p>
+
+  <h2>طريقة التثبيت على أندرويد</h2>
   <ol>
     <li>اضغط <b>تحميل التطبيق</b> فوق، وانتظر لين ينزل الملف.</li>
     <li>افتح الملف <b>mahami.apk</b> من الإشعارات أو من مجلد التنزيلات.</li>
@@ -84,7 +93,10 @@ footer{color:var(--mute);font-size:13px;text-align:center;padding:30px 18px 40px
 {
   const h=location.hostname,parts=location.pathname.split('/').filter(Boolean);
   const a=document.getElementById('dl');
-  if(h.endsWith('.github.io')){
+  if(/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1)){
+    a.href='app/';a.lastChild.textContent='افتح نسخة الآيفون';
+    document.getElementById('dlNote').textContent='بعد ما تفتحها: زر المشاركة ← إضافة إلى الشاشة الرئيسية';
+  }else if(h.endsWith('.github.io')){
     const user=h.split('.')[0],repo=parts.length?parts[0]:h;
     a.href='https://github.com/'+user+'/'+repo+'/releases/latest/download/mahami.apk';
   }else{
