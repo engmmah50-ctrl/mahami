@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>مهامي — تحميل التطبيق</title>
+<meta name="description" content="مهامي: تطبيق مهام يومية وشهرية مع صح وخطأ وتقييم يومي وتذكير بوقت كل مهمة. حمّله لجوالك أندرويد.">
+<meta name="theme-color" content="#2747d8">
+<link rel="icon" href="icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600&family=Readex+Pro:wght@500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0e1015);--ink:light-dark(#14161c,#eceef4);--mute:light-dark(#6a6f7d,#9aa0ae);--card:light-dark(#f5f6f9,#171a22);--line:light-dark(#e4e6ed,#272b35);--band:light-dark(#2747d8,#1f33a6);--ok:#0e9a55;--no:#dc3328}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "IBM Plex Sans Arabic",system-ui,sans-serif}
+h1,h2,.btn{font-family:"Readex Pro","IBM Plex Sans Arabic",sans-serif}
+.wrap{max-width:620px;margin-inline:auto;padding-inline:18px}
+.hero{background:var(--band);color:#fff;padding:40px 0 36px;text-align:center}
+.hero img{width:96px;height:96px;border-radius:24px;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+.hero h1{font-size:44px;line-height:1.05;margin:16px 0 6px;font-weight:600}
+.hero p{margin:0 auto 24px;max-width:30em;opacity:.9}
+.btn{display:inline-flex;align-items:center;gap:10px;background:#fff;color:#2747d8;text-decoration:none;font-weight:600;font-size:19px;height:58px;padding:0 28px;border-radius:16px}
+.btn svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.small{display:block;margin-top:12px;font-size:13px;opacity:.8}
+.demo{margin:-1px 0 0;padding:26px 0 8px}
+.row{display:grid;grid-template-columns:44px 44px 1fr;gap:8px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.mk{width:44px;height:44px;border-radius:12px;border:2px solid var(--line);display:grid;place-items:center;color:var(--mute)}
+.mk svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.8;stroke-linecap:round;stroke-linejoin:round}
+.mk.okon{background:var(--ok);border-color:var(--ok);color:#fff}.mk.noon{background:var(--no);border-color:var(--no);color:#fff}
+.rate{display:flex;justify-content:space-between;align-items:baseline;background:#e8edff;color:#2747d8;border-radius:14px;padding:12px 16px;margin-bottom:6px}
+.rate b{font-family:"Readex Pro",sans-serif;font-size:24px}
+.cap{font-size:13px;color:var(--mute);margin:8px 0 0}
+h2{font-size:22px;margin:30px 0 10px}
+ul.f{padding:0;margin:0;list-style:none}
+ul.f li{padding:10px 0;border-bottom:1px solid var(--line)}
+ol{padding-inline-start:22px;margin:0}
+ol li{padding:6px 0}
+footer{color:var(--mute);font-size:13px;text-align:center;padding:30px 18px 40px}
+</style>
+</head>
+<body>
+<header class="hero">
+  <div class="wrap">
+    <img src="icon.png" alt="أيقونة مهامي">
+    <h1>مهامي</h1>
+    <p>اكتب مهامك لكل يوم وأهدافك لكل شهر، حط ✓ أو ✗، ويجيك تذكير بوقت كل مهمة — والتطبيق يقيّمك آخر اليوم.</p>
+    <a class="btn" id="dl" href="#"><svg viewBox="0 0 24 24"><path d="M12 4v11m0 0l-4.5-4.5M12 15l4.5-4.5M5 19h14"/></svg>تحميل التطبيق (APK)</a>
+    <span class="small">لجوالات أندرويد — مجاني وبدون حساب</span>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="demo" aria-label="شكل التطبيق">
+    <div class="rate"><b>يا مهندس</b><span>75% · 3 من 4</span></div>
+    <div class="row"><span class="mk okon"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><span class="mk"><svg viewBox="0 0 24 24"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg></span><span>رياضة نص ساعة</span></div>
+    <div class="row"><span class="mk okon"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><span class="mk"><svg viewBox="0 0 24 24"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg></span><span>قراءة 20 صفحة</span></div>
+    <div class="row"><span class="mk okon"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><span class="mk"><svg viewBox="0 0 24 24"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg></span><span>مراجعة الدرس</span></div>
+    <div class="row"><span class="mk"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><span class="mk noon"><svg viewBox="0 0 24 24"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg></span><span>ترتيب الغرفة</span></div>
+    <p class="cap">مثال توضيحي لشكل يومك في التطبيق</p>
+  </section>
+
+  <h2>وش فيه؟</h2>
+  <ul class="f">
+    <li><b>مهام لكل يوم</b> من تقويم شهري، وأهداف للشهر كامل.</li>
+    <li><b>مهام ثابتة</b> تتكرر كل يوم، مثل الرياضة أو الصلاة أو القراءة.</li>
+    <li><b>تذكير بالوقت</b> — حط وقت للمهمة ويجيك إشعار حتى لو التطبيق مقفل.</li>
+    <li><b>تقييم يومي:</b> أقل من 50% يا رخمة، 50% يا متدرب، 70% يا مهندس، 100% مدير مشروع. وأهداف الشهر إذا ما كملت: سبيكة.</li>
+    <li><b>خصوصية:</b> مهامك تنحفظ على جوالك فقط، ما تروح لأي سيرفر.</li>
+  </ul>
+
+  <h2>طريقة التثبيت</h2>
+  <ol>
+    <li>اضغط <b>تحميل التطبيق</b> فوق، وانتظر لين ينزل الملف.</li>
+    <li>افتح الملف <b>mahami.apk</b> من الإشعارات أو من مجلد التنزيلات.</li>
+    <li>إذا طلب إذن <b>تثبيت تطبيقات غير معروفة</b>، اضغط الإعدادات وفعّله للمتصفح، ثم ارجع واضغط <b>تثبيت</b>.</li>
+    <li>إذا طلع تنبيه من Play Protect، اختر <b>تثبيت على أي حال</b>.</li>
+    <li>أول ما تفتح التطبيق وافق على <b>الإشعارات</b> عشان توصلك التذكيرات.</li>
+  </ol>
+</main>
+<footer>مهامي · تطبيق شخصي بسيط</footer>
+
+<script>
+{
+  const h=location.hostname,parts=location.pathname.split('/').filter(Boolean);
+  const a=document.getElementById('dl');
+  if(h.endsWith('.github.io')){
+    const user=h.split('.')[0],repo=parts.length?parts[0]:h;
+    a.href='https://github.com/'+user+'/'+repo+'/releases/latest/download/mahami.apk';
+  }else{
+    a.href='mahami.apk';
+  }
+}
+</script>
+</body>
+</html>

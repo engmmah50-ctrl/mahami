@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">مهامي</string>
+    <string name="channel_name">تذكير المهام</string>
+    <string name="pick_backup">اختر ملف النسخة</string>
+</resources>
