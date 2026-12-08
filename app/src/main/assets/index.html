@@ -32,6 +32,7 @@ svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.6;stroke
 .top{background:var(--band);color:#fff;padding:18px 0 22px}
 .r1{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .r1 h1{margin:0;font-size:32px;line-height:1.05;font-weight:600}
+.hb{display:flex;gap:8px}
 .pill{border:0;background:rgba(255,255,255,.16);color:#fff;border-radius:999px;padding:0 18px;height:40px;font-weight:500}
 .mnav{display:flex;align-items:center;gap:10px;margin-top:16px}
 .mnav .ic{width:44px;height:44px;border-radius:12px;border:0;background:rgba(255,255,255,.14);color:#fff;display:grid;place-items:center;flex:none}
@@ -48,7 +49,7 @@ svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.6;stroke
 </style>
 <header class="top">
   <div class="wrap">
-    <div class="r1"><h1>مهامي</h1><button class="pill" id="todayBtn">اليوم</button></div>
+    <div class="r1"><h1>مهامي</h1><div class="hb"><button class="pill" id="setBtn">الألقاب</button><button class="pill" id="todayBtn">اليوم</button></div></div>
     <div class="mnav">
       <button class="ic" id="prev" aria-label="الشهر السابق"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
       <div class="mt"><b id="mName"></b><span id="hName"></span></div>
@@ -149,6 +150,30 @@ svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.6;stroke
 </section>
 <div class="bk" id="bk" hidden><button id="exp">حفظ نسخة احتياطية</button><label>استرجاع نسخة<input type="file" id="imp" accept=".json,application/json" hidden></label></div>
 <p class="sync"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><span id="sync"></span></p>
+<style>
+.sheet{position:fixed;inset:0;background:rgba(10,12,20,.5);display:flex;align-items:flex-end;justify-content:center;z-index:10}
+.sheet[hidden]{display:none}
+.box{background:var(--bg);width:100%;max-width:560px;border-radius:22px 22px 0 0;padding:22px 18px 26px;max-height:92vh;overflow:auto}
+.box h2{margin:0;font-size:22px}
+.box>p{margin:4px 0 14px;color:var(--mute);font-size:14px}
+.box label{display:block;font-size:14px;color:var(--mute);margin-bottom:12px}
+.box input{display:block;width:100%;height:48px;margin-top:4px;border:2px solid var(--line);border-radius:12px;padding:0 12px;font-size:16px;background:var(--bg);color:var(--ink)}
+.box input:focus{border-color:var(--brand);outline:0}
+.brow{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.brow button{height:46px;padding:0 18px;border-radius:12px;border:0;background:var(--card);font-weight:500}
+.brow .pri{background:var(--brand);color:#fff;font-weight:600}
+:root:not([data-theme=light]) .brow .pri{color:light-dark(#fff,#0e1015)}
+</style>
+<div class="sheet" id="sheet" hidden><form class="box" id="nmForm" role="dialog" aria-modal="true" aria-labelledby="nmT">
+  <h2 id="nmT">الألقاب</h2><p>اكتب اللقب اللي يطلع لك حسب نسبة إنجازك. الخانة الفاضية ترجع للقب الأصلي.</p>
+  <label>المهام اليومية — أقل من 50%<input name="r" maxlength="30" autocomplete="off"></label>
+  <label>المهام اليومية — من 50% إلى 69%<input name="t" maxlength="30" autocomplete="off"></label>
+  <label>المهام اليومية — من 70% إلى 99%<input name="e" maxlength="30" autocomplete="off"></label>
+  <label>المهام اليومية — 100%<input name="p" maxlength="30" autocomplete="off"></label>
+  <label>أهداف الشهر — ناقصة<input name="mn" maxlength="30" autocomplete="off"></label>
+  <label>أهداف الشهر — كاملة<input name="mf" maxlength="30" autocomplete="off"></label>
+  <div class="brow"><button type="submit" class="pri">حفظ</button><button type="button" id="nmReset">الألقاب الأصلية</button><button type="button" id="nmClose">إلغاء</button></div>
+</form></div>
 <div id="toast" role="status"></div>
 
 <script>
@@ -166,7 +191,10 @@ const F=(loc,o)=>{try{return new Intl.DateTimeFormat(loc,o)}catch(e){return new 
 const G='ar-SA-u-ca-gregory-nu-latn',H='ar-SA-u-ca-islamic-umalqura-nu-latn';
 const fM=F(G,{month:'long'}),fD=F(G,{weekday:'long',day:'numeric',month:'long'}),fH=F(H,{day:'numeric',month:'long',year:'numeric'}),fHM=F(H,{month:'long',year:'numeric'});
 const IC={ok:'<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',no:'<svg viewBox="0 0 24 24"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg>',more:'<svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1" fill="currentColor"/><circle cx="12" cy="12" r="1" fill="currentColor"/><circle cx="19" cy="12" r="1" fill="currentColor"/></svg>'};
-const KEY='mahami-v1';
+const KEY='mahami-v1',NKEY='mahami-names';
+const DEF={r:'يا رخمة',t:'يا متدرب',e:'يا مهندس',p:'مدير مشروع',mn:'سبيكة',mf:'مدير مشروع'};
+let NM={};try{const o=JSON.parse(localStorage.getItem(NKEY)||'{}');for(const k in DEF)if(typeof o[k]==='string'&&o[k].trim())NM[k]=o[k].trim().slice(0,30)}catch(e){}
+const nm=k=>NM[k]||DEF[k];
 let tasks=new Map();
 try{for(const t of JSON.parse(localStorage.getItem(KEY)||'[]'))tasks.set(t.id,t)}catch(e){}
 const now=new Date();
@@ -222,11 +250,11 @@ ${editing===t.id?`<input class="ed" value="${esc(t.x)}" aria-label="تعديل �
   const rt=$('#rate');
   if(tab==='d'&&list.length){
     const dn2=list.filter(t=>t.s==='done').length,p=Math.round(dn2/list.length*100);
-    const L=p===100?['pm','مدير مشروع','خلّصت كل مهامك']:p>=70?['en','يا مهندس','شغل نظيف']:p>=50?['tr','يا متدرب','قريب، شد حيلك']:['rk','يا رخمة','أقل من النص!'];
-    rt.className='rate '+L[0];rt.innerHTML=`<b>${L[1]}</b><span>${p}% · ${dn2} من ${list.length} · ${L[2]}</span>`;rt.hidden=false;
+    const L=p===100?['pm',nm('p'),'خلّصت كل مهامك']:p>=70?['en',nm('e'),'شغل نظيف']:p>=50?['tr',nm('t'),'قريب، شد حيلك']:['rk',nm('r'),'أقل من النص!'];
+    rt.className='rate '+L[0];rt.innerHTML=`<b>${esc(L[1])}</b><span>${p}% · ${dn2} من ${list.length} · ${L[2]}</span>`;rt.hidden=false;
   }else if(tab==='m'&&list.length){
     const dn2=list.filter(t=>t.s==='done').length,full=dn2===list.length;
-    rt.className='rate '+(full?'pm':'rk');rt.innerHTML=`<b>${full?'مدير مشروع':'سبيكة'}</b><span>${dn2} من ${list.length} · ${full?'خلّصت أهداف الشهر كاملة':'أهداف الشهر لازم تنجز كاملة'}</span>`;rt.hidden=false;
+    rt.className='rate '+(full?'pm':'rk');rt.innerHTML=`<b>${esc(full?nm('mf'):nm('mn'))}</b><span>${dn2} من ${list.length} · ${full?'خلّصت أهداف الشهر كاملة':'أهداف الشهر لازم تنجز كاملة'}</span>`;rt.hidden=false;
   }else rt.hidden=true;
   const em=$('#empty');em.hidden=!!list.length;
   em.textContent=tab==='d'?'ما فيه مهام في هذا اليوم. اكتب مهمة فوق واضغط إضافة.':'ما فيه أهداف لهذا الشهر بعد.';
@@ -265,6 +293,16 @@ function commit(i){if(!editing)return;const t=tasks.get(editing);editing=null;co
 $('#list').addEventListener('keydown',e=>{if(!e.target.matches('.ed'))return;if(e.key==='Enter'){e.preventDefault();commit(e.target)}else if(e.key==='Escape'){editing=null;render()}});
 $('#list').addEventListener('change',e=>{if(!e.target.matches('.tme'))return;const li=e.target.closest('li');const t=li&&tasks.get(li.dataset.id);if(!t)return;open=t.id;put({...t,t:e.target.value||''});if(e.target.value)toast('بيجيك تذكير الساعة '+fT(e.target.value))});
 $('#list').addEventListener('focusout',e=>{if(e.target.matches('.ed'))commit(e.target)});
+const sheet=$('#sheet'),nf=$('#nmForm');
+function openNames(){for(const k in DEF){const i=nf.elements[k];i.value=nm(k);i.placeholder=DEF[k]}sheet.hidden=false;setTimeout(()=>nf.elements.r.focus(),50)}
+const closeNames=()=>{sheet.hidden=true;$('#setBtn').focus()};
+$('#setBtn').addEventListener('click',openNames);
+$('#nmClose').addEventListener('click',closeNames);
+sheet.addEventListener('click',e=>{if(e.target===sheet)closeNames()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!sheet.hidden)closeNames()});
+$('#nmReset').addEventListener('click',()=>{for(const k in DEF)nf.elements[k].value=DEF[k]});
+nf.addEventListener('submit',e=>{e.preventDefault();NM={};for(const k in DEF){const v=nf.elements[k].value.trim().slice(0,30);if(v&&v!==DEF[k])NM[k]=v}
+  try{localStorage.setItem(NKEY,JSON.stringify(NM))}catch(err){}closeNames();render();toast('انحفظت الألقاب')});
 $('#toast').addEventListener('click',e=>{if(e.target.id==='undo'&&last){put(last);last=null;$('#toast').classList.remove('on')}});
 
 const FR=document.documentElement.dataset.fr==='1';
