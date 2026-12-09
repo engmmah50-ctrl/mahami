@@ -104,6 +104,9 @@ svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.6;stroke
 .opt input[type=time],.tme{width:auto;height:38px;border:2px solid var(--line);border-radius:10px;padding:0 8px;font-size:15px;background:var(--bg);color:var(--ink)}
 .tmset{display:inline-flex;align-items:center;gap:8px;font-size:14px;color:var(--mute)}
 .tag.tm{color:var(--mute);background:var(--card)}
+.tag.bn{color:light-dark(#8a5a00,#f5c451);background:light-dark(#fff1cc,#3a2d0a)}
+.t.bonus.missed .tx{color:var(--mute)}
+.t.bonus.missed .no{background:var(--mute);border-color:var(--mute)}
 #list{list-style:none;margin:10px 0 0;padding:0}
 .t{display:grid;grid-template-columns:auto auto minmax(0,1fr) auto;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid var(--line)}
 .mk{width:44px;height:44px;border-radius:12px;border:2px solid var(--line);background:none;display:grid;place-items:center;color:var(--mute);transition:background .15s,transform .15s}
@@ -144,7 +147,7 @@ svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.6;stroke
   <div class="ph"><h2 id="pTitle"></h2><p id="pSub"></p></div>
   <div class="rate" id="rate" role="status" hidden></div>
   <form id="add"><input id="inp" autocomplete="off" enterkeyhint="done" aria-label="مهمة جديدة"><button>إضافة</button></form>
-  <div class="opts"><label class="opt" id="optRep"><input type="checkbox" id="rep"> مهمة ثابتة — تتكرر كل يوم</label><label class="opt" id="optTm" hidden>وقت التذكير <input type="time" id="tm"></label></div>
+  <div class="opts"><label class="opt" id="optRep"><input type="checkbox" id="rep"> مهمة ثابتة — تتكرر كل يوم</label><label class="opt" id="optBon"><input type="checkbox" id="bon"> مهمة جانبية — تزيدك فوق 100%</label><label class="opt" id="optTm" hidden>وقت التذكير <input type="time" id="tm"></label></div>
   <ul id="list"></ul>
   <p class="empty" id="empty" hidden></p>
 </section>
@@ -223,35 +226,36 @@ function render(){
   const goalsL=all.filter(t=>t.sc==='m'&&t.k===mk);
   const byDay={};let monthItems=goalsL.slice();
   for(let d=1;d<=dn;d++){const k=mk+'-'+pad(d);byDay[k]=dayItems(all,k,k<=td);monthItems=monthItems.concat(byDay[k])}
-  const c={done:0,missed:0,pending:0};monthItems.forEach(t=>c[t.s]=(c[t.s]||0)+1);
-  const n=monthItems.length;
+  const c={done:0,missed:0,pending:0};let bx=0;monthItems.forEach(t=>{if(t.b){if(t.s==='done')bx++}else c[t.s]=(c[t.s]||0)+1});
+  const n=c.done+c.missed+c.pending;
   $('#bOk').style.width=(n?c.done/n*100:0)+'%';$('#bNo').style.width=(n?c.missed/n*100:0)+'%';
-  $('#sTxt').innerHTML=n?`<span>أنجزت <b>${c.done}</b></span><span>ما أنجزت <b>${c.missed}</b></span><span>باقي <b>${c.pending}</b></span><span class="pc"><b>${Math.round(c.done/n*100)}%</b> إنجاز</span>`:'<span>ما فيه مهام لهذا الشهر بعد — اختر يوم وأضف أول مهمة</span>';
+  $('#sTxt').innerHTML=n?`<span>أنجزت <b>${c.done}</b></span><span>ما أنجزت <b>${c.missed}</b></span><span>باقي <b>${c.pending}</b></span>${bx?`<span>جانبية <b>+${bx}</b></span>`:''}<span class="pc"><b>${Math.round((c.done+bx)/n*100)}%</b> إنجاز</span>`:'<span>ما فيه مهام لهذا الشهر بعد — اختر يوم وأضف أول مهمة</span>';
   let g='';for(let i=0;i<first;i++)g+='<span></span>';
   for(let d=1;d<=dn;d++){
-    const k=mk+'-'+pad(d),ts=byDay[k];
+    const k=mk+'-'+pad(d),ts=byDay[k].filter(t=>!t.b||t.s==='done'),bs=ts.filter(t=>!t.b);
     const dots=ts.slice(0,4).map(t=>`<i class="${esc(t.s)}"></i>`).join('')+(ts.length>4?'<b>+</b>':'');
-    const allDone=ts.length&&ts.every(t=>t.s==='done');
+    const allDone=bs.length&&bs.every(t=>t.s==='done');
     g+=`<button class="d${k===td?' td':''}${k===sel?' sel':''}${allDone?' all':''}" data-d="${k}" aria-label="${d} — ${ts.length} مهام"><span>${d}</span><em>${dots}</em></button>`;
   }
   $('#grid').innerHTML=g;
   $('#tabM').textContent='أهداف الشهر'+(goalsL.length?' ('+goalsL.length+')':'');
   $('#tabD').setAttribute('aria-selected',tab==='d');$('#tabM').setAttribute('aria-selected',tab==='m');
-  $('#optRep').hidden=tab!=='d';$('#optTm').hidden=!(APP&&tab==='d');
+  $('#optRep').hidden=tab!=='d';$('#optBon').hidden=tab!=='d';$('#optTm').hidden=!(APP&&tab==='d');
   if(tab==='d'){const sd=parse(sel);$('#pTitle').textContent=fD.format(sd)+(sel===td?' · اليوم':'');$('#pSub').textContent=fH.format(sd);$('#inp').placeholder=$('#rep').checked?'اكتب مهمة ثابتة لكل يوم…':'اكتب مهمة لهذا اليوم…'}
   else{$('#pTitle').textContent='أهداف '+fM.format(new Date(Y,M,1));$('#pSub').textContent='مهام للشهر كله بدون يوم محدد';$('#inp').placeholder='اكتب هدف لهذا الشهر…'}
   const list=tab==='d'?dayItems(all,sel,true):goalsL.sort((a,b)=>a.c-b.c);
-  $('#list').innerHTML=list.map(t=>{const r=t.sc==='r';return `<li class="t ${esc(t.s)}${open===t.id?' open':''}" data-id="${esc(t.id)}">
+  $('#list').innerHTML=list.map(t=>{const r=t.sc==='r';return `<li class="t ${esc(t.s)}${t.b?' bonus':''}${open===t.id?' open':''}" data-id="${esc(t.id)}">
 <button class="mk ok" data-a="done" aria-pressed="${t.s==='done'}" aria-label="أنجزتها">${IC.ok}</button>
 <button class="mk no" data-a="missed" aria-pressed="${t.s==='missed'}" aria-label="ما أنجزتها">${IC.no}</button>
-${editing===t.id?`<input class="ed" value="${esc(t.x)}" aria-label="تعديل المهمة">`:`<span class="tx">${esc(t.x)}${r?'<span class="tag">ثابتة</span>':''}${t.t?`<span class="tag tm">${esc(fT(t.t))}</span>`:''}</span>`}
+${editing===t.id?`<input class="ed" value="${esc(t.x)}" aria-label="تعديل المهمة">`:`<span class="tx">${esc(t.x)}${t.b?'<span class="tag bn">جانبية</span>':''}${r?'<span class="tag">ثابتة</span>':''}${t.t?`<span class="tag tm">${esc(fT(t.t))}</span>`:''}</span>`}
 <button class="more" data-a="more" aria-label="خيارات">${IC.more}</button>
 <div class="acts">${APP&&tab==='d'?`<label class="tmset">التذكير <input type="time" class="tme" value="${esc(t.t||'')}"></label>`:''}<button data-a="edit">تعديل${r?' (لكل الأيام)':''}</button>${r?'<button data-a="stop">إيقافها من هذا اليوم</button><button data-a="del" class="dl">حذف نهائي</button>':`<button data-a="move">${tab==='d'?'تأجيل لليوم التالي':'نقل للشهر الجاي'}</button><button data-a="del" class="dl">حذف</button>`}</div></li>`}).join('');
   const rt=$('#rate');
-  if(tab==='d'&&list.length){
-    const dn2=list.filter(t=>t.s==='done').length,p=Math.round(dn2/list.length*100);
-    const L=p===100?['pm',nm('p'),'خلّصت كل مهامك']:p>=70?['en',nm('e'),'شغل نظيف']:p>=50?['tr',nm('t'),'قريب، شد حيلك']:['rk',nm('r'),'أقل من النص!'];
-    rt.className='rate '+L[0];rt.innerHTML=`<b>${esc(L[1])}</b><span>${p}% · ${dn2} من ${list.length} · ${L[2]}</span>`;rt.hidden=false;
+  const base=list.filter(t=>!t.b),dX=list.filter(t=>t.b&&t.s==='done').length;
+  if(tab==='d'&&(base.length||dX)){
+    const dn2=base.filter(t=>t.s==='done').length,p=base.length?Math.round((dn2+dX)/base.length*100):100;
+    const L=p>100?['pm',nm('p'),'فوق المطلوب!']:p===100?['pm',nm('p'),'خلّصت كل مهامك']:p>=70?['en',nm('e'),'شغل نظيف']:p>=50?['tr',nm('t'),'قريب، شد حيلك']:['rk',nm('r'),'أقل من النص!'];
+    rt.className='rate '+L[0];rt.innerHTML=`<b>${esc(L[1])}</b><span>${p}% · ${dn2} من ${base.length}${dX?` · +${dX} جانبية`:''} · ${L[2]}</span>`;rt.hidden=false;
   }else if(tab==='m'&&list.length){
     const dn2=list.filter(t=>t.s==='done').length,full=dn2===list.length;
     rt.className='rate '+(full?'pm':'rk');rt.innerHTML=`<b>${esc(full?nm('mf'):nm('mn'))}</b><span>${dn2} من ${list.length} · ${full?'خلّصت أهداف الشهر كاملة':'أهداف الشهر لازم تنجز كاملة'}</span>`;rt.hidden=false;
@@ -270,8 +274,9 @@ $('#rep').addEventListener('change',render);
 $('#add').addEventListener('submit',e=>{
   e.preventDefault();const v=$('#inp').value.trim().slice(0,300);if(!v)return;
   const tv=APP&&tab==='d'?$('#tm').value:'';$('#tm').value='';
-  if(tab==='d'&&$('#rep').checked){put({id:nid(),x:v,sc:'r',k:sel,e:'',st:{},t:tv,c:Date.now()});$('#rep').checked=false;render();toast('صارت مهمة ثابتة من '+fD.format(parse(sel)))}
-  else put({id:nid(),x:v,sc:tab,k:tab==='d'?sel:ymk(Y,M),s:'pending',t:tv,c:Date.now()});
+  const bf=tab==='d'&&$('#bon').checked?1:0;$('#bon').checked=false;
+  if(tab==='d'&&$('#rep').checked){put({id:nid(),x:v,sc:'r',k:sel,e:'',st:{},t:tv,b:bf,c:Date.now()});$('#rep').checked=false;render();toast('صارت مهمة ثابتة من '+fD.format(parse(sel)))}
+  else put({id:nid(),x:v,sc:tab,k:tab==='d'?sel:ymk(Y,M),s:'pending',t:tv,b:bf,c:Date.now()});
   $('#inp').value='';$('#inp').focus();
 });
 $('#list').addEventListener('click',e=>{
@@ -329,7 +334,7 @@ if(SA||FR){
       for(const t of Array.isArray(arr)?arr:[]){
         if(!t||typeof t.id!=='string'||typeof t.x!=='string'||!['d','m','r'].includes(t.sc)||typeof t.k!=='string')continue;
         const st={};if(t.st&&typeof t.st==='object')for(const[k,v]of Object.entries(t.st))if(/^\d{4}-\d\d-\d\d$/.test(k)&&(v==='done'||v==='missed'))st[k]=v;
-        tasks.set(t.id,{id:t.id,x:t.x.slice(0,300),sc:t.sc,k:t.k,s:['done','missed'].includes(t.s)?t.s:'pending',e:typeof t.e==='string'?t.e:'',st,t:/^\d\d:\d\d$/.test(t.t||'')?t.t:'',c:Number(t.c)||Date.now()});n++;
+        tasks.set(t.id,{id:t.id,x:t.x.slice(0,300),sc:t.sc,k:t.k,s:['done','missed'].includes(t.s)?t.s:'pending',e:typeof t.e==='string'?t.e:'',st,t:/^\d\d:\d\d$/.test(t.t||'')?t.t:'',b:t.b?1:0,c:Number(t.c)||Date.now()});n++;
       }
       saveLocal();render();toast(n?'تم استرجاع '+n+' مهمة':'الملف ما فيه مهام');
     }catch(err){toast('الملف غير صالح')}
